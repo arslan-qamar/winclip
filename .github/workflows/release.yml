@@ -11,9 +11,13 @@ jobs:
   release:
     name: Publish release binaries
     runs-on: windows-latest
+    env:
+      # The `secrets` context cannot be used in step `if:` conditions, so
+      # evaluate the secret once here and test this plain env flag instead.
+      HAS_SIGNING_CERTIFICATE: ${{ secrets.WIN_CERTIFICATE != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
@@ -34,7 +38,7 @@ jobs:
       # and signtool on the runner, then the signed binaries replace the
       # unsigned ones below. Skipped automatically when no secrets are set.
       - name: Sign binaries (when certificate secrets are configured)
-        if: ${{ secrets.WIN_CERTIFICATE != '' }}
+        if: env.HAS_SIGNING_CERTIFICATE == 'true'
         shell: pwsh
         env:
           WIN_CERTIFICATE: ${{ secrets.WIN_CERTIFICATE }}
