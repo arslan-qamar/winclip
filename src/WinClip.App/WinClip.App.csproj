@@ -22,7 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\WinClip.Core\WinClip.Core.csproj" />
     <!-- DPAPI (ProtectedData) is Windows-only and ships as a first-party package. -->
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
