@@ -47,7 +47,7 @@ jobs:
           dotnet publish src/WinClip.App -c Release -r win-arm64
           --self-contained true -p:PublishSingleFile=true
           -o artifacts/win-arm64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: winclip-windows
           path: artifacts/
