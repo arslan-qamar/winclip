@@ -1,0 +1,52 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+artifacts/
+publish/
+TestResults/
+*.zip
+
+# .NET / MSBuild generated files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.Cache
+project.assets.json
+project.nuget.cache
+.nuget/
+
+# Test / coverage output
+*.trx
+*.coverage
+coverage.xml
+coverage/
+
+# Visual Studio
+.vs/
+*.vsixmanifest
+*.vsix
+_ReSharper.Caches/
+
+# JetBrains Rider
+.idea/
+
+# VS Code (keeps editor config that is safe to share)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Signing material — never commit certificates or keys
+*.pfx
+*.snk
+*.cer
+
+# OS noise
+Thumbs.db
+Desktop.ini
+.DS_Store

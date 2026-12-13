@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Publish release binaries
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish win-x64
+        run: >
+          dotnet publish src/WinClip.App -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true
+          -o artifacts/win-x64
+
+      - name: Publish win-arm64
+        run: >
+          dotnet publish src/WinClip.App -c Release -r win-arm64
+          --self-contained true -p:PublishSingleFile=true
+          -o artifacts/win-arm64
+
+      # Optional code signing: configure a certificate (PFX base64 + password
+      # as the WIN_CERTIFICATE / WIN_CERTIFICATE_PASSWORD repository secrets)
+      # and signtool on the runner, then the signed binaries replace the
+      # unsigned ones below. Skipped automatically when no secrets are set.
+      - name: Sign binaries (when certificate secrets are configured)
+        if: ${{ secrets.WIN_CERTIFICATE != '' }}
+        shell: pwsh
+        env:
+          WIN_CERTIFICATE: ${{ secrets.WIN_CERTIFICATE }}
+          WIN_CERTIFICATE_PASSWORD: ${{ secrets.WIN_CERTIFICATE_PASSWORD }}
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "winclip.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WIN_CERTIFICATE))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Select-Object -Last 1 -ExpandProperty FullName
+          Get-ChildItem artifacts -Filter *.exe -Recurse | ForEach-Object {
+            & $signtool sign /f $pfx /p $env:WIN_CERTIFICATE_PASSWORD `
+              /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName
+          }
+
+      - name: Package zips
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME
+          Compress-Archive -Path artifacts/win-x64/* -DestinationPath "WinClip-$version-win-x64.zip"
+          Compress-Archive -Path artifacts/win-arm64/* -DestinationPath "WinClip-$version-win-arm64.zip"
+
+      - name: Create GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME *.zip --title "WinClip $env:GITHUB_REF_NAME" --generate-notes

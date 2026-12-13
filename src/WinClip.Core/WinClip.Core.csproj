@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>WinClip.Core</RootNamespace>
+    <AssemblyName>WinClip.Core</AssemblyName>
+    <Description>Platform-independent core logic for WinClip (history, filtering, retention, settings).</Description>
+  </PropertyGroup>
+
+</Project>

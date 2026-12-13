@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  core-tests:
+    name: Core tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Test portable core
+        run: dotnet test tests/WinClip.Tests --nologo
+      - name: Compile-check the Windows app
+        # EnableWindowsTargeting (set in the project) lets the WPF app
+        # compile on Linux; it still only runs on Windows.
+        run: dotnet build src/WinClip.App --nologo -v q
+
+  build-windows:
+    name: Build and test (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore WinClip.slnx
+      - name: Build (Release)
+        run: dotnet build WinClip.slnx -c Release --no-restore --nologo
+      - name: Test
+        run: dotnet test WinClip.slnx -c Release --no-build --nologo
+      - name: Vulnerability scan
+        run: dotnet list WinClip.slnx package --vulnerable --include-transitive
+      - name: Publish self-contained win-x64 (single file)
+        run: >
+          dotnet publish src/WinClip.App -c Release -r win-x64
+          --self-contained true -p:PublishSingleFile=true
+          -o artifacts/win-x64
+      - name: Publish self-contained win-arm64 (single file)
+        run: >
+          dotnet publish src/WinClip.App -c Release -r win-arm64
+          --self-contained true -p:PublishSingleFile=true
+          -o artifacts/win-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winclip-windows
+          path: artifacts/
